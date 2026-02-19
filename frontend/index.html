@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Harmonic Horizon</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="brand">
+                <div class="logo">H</div>
+                <span>Harmonic Horizon</span>
+            </div>
+            
+            <ul class="nav-links">
+                <li>
+                    <a href="#dashboard" class="nav-item active" data-page="dashboard">
+                        <span class="icon">📊</span> Dashboard
+                    </a>
+                </li>
+                <li>
+                    <a href="#transactions" class="nav-item" data-page="transactions">
+                        <span class="icon">💳</span> Transactions
+                    </a>
+                </li>
+                <li>
+                    <a href="#upload" class="nav-item" data-page="upload">
+                        <span class="icon">📤</span> Upload
+                    </a>
+                </li>
+                <li>
+                    <a href="#categories" class="nav-item" data-page="categories">
+                        <span class="icon">🏷️</span> Categories
+                    </a>
+                </li>
+            </ul>
+
+            <div class="user-profile">
+                <div class="avatar">👤</div>
+                <div class="info">
+                    <span class="name">My Finances</span>
+                    <span class="status">Online</span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header class="top-bar">
+                <h1 id="page-title">Dashboard</h1>
+                <div class="actions">
+                    <button id="refresh-btn" class="icon-btn" title="Refresh Data">🔄</button>
+                </div>
+            </header>
+
+            <div id="page-container" class="page-container">
+                <!-- Pages will be injected here -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Templates for dynamic content -->
+    <template id="dashboard-template">
+        <div class="dashboard-grid">
+            <!-- Summary Cards -->
+            <div class="card summary-card">
+                <h3>Total Spent</h3>
+                <div class="value" id="summary-spent">--</div>
+                <div class="trend down">▼ 0% vs last month</div>
+            </div>
+            <div class="card summary-card">
+                <h3>Total Income</h3>
+                <div class="value success" id="summary-income">--</div>
+                <div class="trend up">▲ 0% vs last month</div>
+            </div>
+            <div class="card summary-card">
+                <h3>Net Savings</h3>
+                <div class="value" id="summary-net">--</div>
+            </div>
+            <div class="card summary-card">
+                <h3>Top Category</h3>
+                <div class="value" id="summary-top-cat">--</div>
+                <div class="subtext" id="summary-top-cat-amount">--</div>
+            </div>
+
+            <!-- Main Charts -->
+            <div class="card chart-card wide">
+                <h3>Monthly Spending Trend</h3>
+                <div class="chart-container">
+                    <canvas id="trendChart"></canvas>
+                </div>
+            </div>
+            <div class="card chart-card">
+                <h3>Spending by Category</h3>
+                <div class="chart-container">
+                    <canvas id="categoryChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Top Merchants -->
+            <div class="card list-card">
+                <h3>Top Merchants</h3>
+                <ul class="merchant-list" id="top-merchants-list">
+                    <!-- Items injected here -->
+                </ul>
+            </div>
+        </div>
+    </template>
+
+    <template id="upload-template">
+        <div class="upload-container">
+            <div class="upload-area" id="drop-zone">
+                <div class="upload-icon">📄</div>
+                <h2>Upload Bank Statement</h2>
+                <p>Drag & drop PDF or CSV files here, or click to select</p>
+                <input type="file" id="file-input" accept=".csv,.pdf" hidden>
+                
+                <div class="upload-options">
+                    <label>
+                        Account Name:
+                        <input type="text" id="account-name" placeholder="e.g. HDFC Credit Card" value="primary">
+                    </label>
+                    <label>
+                        Type:
+                        <select id="account-type">
+                            <option value="bank_account">Bank Account</option>
+                            <option value="credit_card">Credit Card</option>
+                        </select>
+                    </label>
+                </div>
+                
+                <button class="btn primary" id="upload-btn">Select File</button>
+            </div>
+
+            <div class="upload-status" id="upload-status" style="display: none;">
+                <div class="progress-bar">
+                    <div class="fill" id="upload-progress"></div>
+                </div>
+                <p id="status-text">Uploading...</p>
+            </div>
+
+            <div class="recent-uploads">
+                <h3>Recent Uploads</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Filename</th>
+                            <th>Transactions</th>
+                            <th>Account</th>
+                        </tr>
+                    </thead>
+                    <tbody id="uploads-list">
+                        <!-- Upload history injected here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </template>
+
+    <template id="transactions-template">
+        <div class="transactions-container">
+            <div class="filters-bar">
+                <input type="text" id="txn-search" placeholder="Search transactions..." class="search-input">
+                <select id="txn-category-filter">
+                    <option value="">All Categories</option>
+                    <!-- Categories injected here -->
+                </select>
+                <input type="date" id="txn-date-from">
+                <input type="date" id="txn-date-to">
+                <button class="btn secondary" id="apply-filters">Filter</button>
+            </div>
+
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Description</th>
+                            <th>Category</th>
+                            <th>Amount</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transactions-list">
+                        <!-- Rows injected here -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="pagination">
+                <button id="prev-page" disabled>Previous</button>
+                <span id="page-info">Page 1</span>
+                <button id="next-page">Next</button>
+            </div>
+        </div>
+    </template>
+
+    <template id="categories-template">
+        <div class="categories-container">
+            <div class="add-category-card">
+                <h3>Add New Category</h3>
+                <form id="add-category-form">
+                    <input type="text" name="name" placeholder="Category Name" required>
+                    <input type="text" name="icon" placeholder="Icon (emoji)" value="🏷️" required>
+                    <input type="color" name="color" value="#6366f1">
+                    <button type="submit" class="btn primary">Add Category</button>
+                </form>
+            </div>
+
+            <div class="categories-grid" id="categories-list">
+                <!-- Category cards injected here -->
+            </div>
+        </div>
+    </template>
+
+    <!-- JS Modules -->
+    <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>
